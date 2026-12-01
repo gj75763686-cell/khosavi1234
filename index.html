@@ -172,10 +172,6 @@ textarea.control{resize:none;min-height:84px;line-height:1.8;overflow:hidden}
       <button type="button" class="trigger" id="apps-btn" aria-haspopup="listbox"><span class="ph">انتخاب شاگرد</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
       <p class="err"></p>
     </div>
-    <div class="field" id="f-foreman-apprentice">
-      <label for="foreman-apprentice">شاگرد استادکار</label>
-      <input id="foreman-apprentice" class="control" type="text" placeholder="نام شاگرد" autocomplete="off">
-    </div>
   </div>
 
   <div class="sec-title">فعالیت‌ها</div>
@@ -199,12 +195,12 @@ textarea.control{resize:none;min-height:84px;line-height:1.8;overflow:hidden}
 <script>
 /* ===== Settings (edit here) ===== */
 const CONFIG = {
-  // آدرس وب‌هوک n8n برای ثبت گزارش‌ها
+  // آدرس Web App گوگل (Apps Script) را اینجا بگذارید؛ باید با https://script.google.com/ شروع شود
   WEBHOOK_URL: 'https://dpihhthgwur.app.n8n.cloud/webhook/irox-daily-report-v2',
   TIMEOUT_MS: 20000,
   PROJECTS: ['کیلان', 'آبسرد'],
   FOREMEN: [ 'مجتبی موسوی', 'مهدی موسوی', 'امیر نوری', 'مسعود یعقوبی', 'نعمت موسوی'],
-  APPRENTICES: ['دلاور حسینی', 'رمضان رازقی', 'حامد حسینی','احمد موسوی'],
+  APPRENTICES: ['شاگرد از طرف استادکار','دلاور حسینی', 'رمضان رازقی', 'حامد حسینی','احمد موسوی'],
   UNITS: ['متر','ساعت','عدد','کیلوگرم','متر مربع'],
   DEFAULT_UNIT: 'عدد',
   ACTIVITY_LABELS: ['فعالیت اول','فعالیت دوم','فعالیت سوم','فعالیت چهارم'],
@@ -298,9 +294,6 @@ function openSheet({ title, options, selected, multi, grid, confirm, onChange })
   sheetSelection = sel;
   sheetConfirm = confirm ? onChange : null;
   listEl.className = 'list' + (grid ? ' ugrid' : '');
-  listEl.setAttribute('role', 'listbox');
-  listEl.setAttribute('aria-label', title);
-  listEl.setAttribute('aria-multiselectable', String(!!multi));
   const tick = '<svg class="tick" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
   listEl.innerHTML = options.map(o => `<button type="button" class="item${sel.has(o) ? ' sel' : ''}" data-v="${esc(o)}" role="option" aria-selected="${sel.has(o)}"><span>${esc(o)}</span>${grid ? '' : tick}</button>`).join('');
   doneBtn.hidden = !(multi || confirm);
@@ -493,7 +486,6 @@ function collect(){
     project: $('#project').value.trim(),
     foreman: $('#foreman').value.trim(),
     apprentices: state.apprentices.slice(),
-    foremanApprentice: $('#foreman-apprentice').value.trim(),
     activities,
     notes: $('#notes').value.trim()
   };
@@ -510,31 +502,16 @@ $('#form').addEventListener('submit', async e => {
   sending = true;
   const btn = $('#submit'); btn.disabled = true; btn.classList.add('loading'); $('#submit-t').textContent = 'در حال ارسال…';
   const attempt = async () => {
-    const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), CONFIG.TIMEOUT_MS);
-    try {
-      return await fetch(CONFIG.WEBHOOK_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-        body: JSON.stringify(payload),
-        signal: ctrl.signal
-      });
-    } finally {
-      clearTimeout(timer);
-    }
+    const ctrl = new AbortController(); const timer = setTimeout(() => ctrl.abort(), CONFIG.TIMEOUT_MS);
+    try { return await fetch(CONFIG.WEBHOOK_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload), signal: ctrl.signal }); }
+    finally { clearTimeout(timer); }
   };
   try {
-    // ارسال خودکارِ مجدد حذف شده تا در صورت قطع پاسخ، گزارش تکراری ثبت نشود.
-    const res = await attempt();
+    let res;
+    try { res = await attempt(); }
+    catch (e1) { await new Promise(r => setTimeout(r, 1200)); res = await attempt(); } /* one automatic retry on network failure */
     let data = null; try { data = await res.json(); } catch (_) {}
-    if (!res.ok || (data && data.success === false)) {
-      const er = new Error('bad response ' + res.status);
-      er.status = res.status;
-      er.serverMessage = data && data.status === 'invalid_report' && data.message
-        ? (data.message + (Array.isArray(data.missing) && data.missing.length ? ' (' + data.missing.join('، ') + ')' : ''))
-        : '';
-      throw er;
-    }
+    if (!res.ok || (data && data.success === false)) { const er = new Error('bad response ' + res.status); er.status = res.status; er.serverMessage = data && data.status === 'invalid_report' && data.message ? (data.message + (Array.isArray(data.missing) && data.missing.length ? ' (' + data.missing.join('، ') + ')' : '')) : ''; throw er; }
     resetForm(); toast(CONFIG.MSG_OK, 'ok'); window.scrollTo({ top: 0, behavior: 'smooth' });
   } catch (err) {
     let msg = err && err.serverMessage;
@@ -553,7 +530,7 @@ function resetForm(){
   $('#form').reset();
   state.apprentices = []; state.units = [CONFIG.DEFAULT_UNIT, CONFIG.DEFAULT_UNIT, CONFIG.DEFAULT_UNIT, CONFIG.DEFAULT_UNIT]; state.unitTouched = [false, false, false, false]; state.activityCount = 4;
   state.foreman = ''; submissionId = newId();
-  $('#project').value = ''; $('#foreman-apprentice').value = ''; renderActivities(); renderForeman(); renderApps(); $('#notes').style.height = 'auto'; updatePreview('start'); updatePreview('end');
+  $('#project').value = ''; renderActivities(); renderForeman(); renderApps(); $('#notes').style.height = 'auto'; updatePreview('start'); updatePreview('end');
   $$('.field.bad').forEach(f => { f.classList.remove('bad'); const p = $('.err', f); if (p) p.textContent = ''; });
 }
 </script>
