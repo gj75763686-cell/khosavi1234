@@ -1,1 +1,968 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14251a">
+<title>IROX | گزارش روزانه</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#14251a; --ink-2:#203b29; --ivory:#f4f8f4; --card:#ffffff; --line:#dce8dd; --line-2:#c8d8ca;
+  --muted:#718074; --text:#17231a; --bronze:#9bdc28; --bronze-soft:#eff9dc; --danger:#d62828; --ok:#168447;
+  --warn-soft:#fff6e8; --warn-line:#f0d9b0; --warn-text:#8a5a12;
+  --radius:14px;
+  --font:'Vazirmatn',Tahoma,system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--ivory);color:var(--text);font-family:var(--font);font-size:15px;line-height:1.7;
+  padding-bottom:calc(40px + env(safe-area-inset-bottom,0px))}
+button,input,textarea{font:inherit;color:inherit}
+.wrap{max-width:560px;margin:0 auto;padding:0 16px}
+
+/* header */
+.top{background:var(--ink);color:#f7fff7;padding:calc(22px + env(safe-area-inset-top,0px)) 0 30px;border-radius:0 0 22px 22px;
+  border-bottom:2px solid var(--bronze)}
+.brand{font-family:'Inter',system-ui,sans-serif;font-weight:600;font-size:13px;letter-spacing:.42em;color:var(--bronze);direction:ltr;text-align:right;margin-bottom:14px}
+.top h1{margin:0;font-size:24px;font-weight:700;line-height:1.4}
+.top p{margin:2px 0 0;font-size:13.5px;color:#c6d2c8}
+
+/* cards & fields */
+main{margin-top:-14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-top:14px;
+  box-shadow:0 1px 2px rgba(20,37,26,.05),0 6px 18px -10px rgba(20,37,26,.10)}
+.field+.field{margin-top:14px}
+.time-row > .field + .field{margin-top:0}
+.time-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:14px;direction:rtl}
+.time-row > .field{direction:rtl;text-align:right}
+.time-row label{direction:rtl;text-align:right}
+.time-pair{display:grid;grid-template-columns:1fr 1fr;gap:8px;min-width:0;direction:rtl}
+.time-pair .control{min-width:0;text-align:center;padding:8px 4px}
+@media(max-width:380px){.time-row{gap:9px}.time-pair{gap:5px}.time-pair .control{padding-inline:2px}}
+label,.lbl{display:block;font-size:13px;font-weight:500;color:#536257;margin-bottom:6px;text-align:center}
+.tprev{min-height:20px;margin:6px 2px 0;font-size:13px;color:var(--muted);text-align:center;direction:ltr;letter-spacing:.04em}
+.tprev:empty{display:none}
+.control{width:100%;min-height:52px;padding:10px 14px;background:#fff;border:1px solid var(--line-2);border-radius:12px;outline:none;text-align:center;
+  transition:border-color .15s,box-shadow .15s;appearance:none;-webkit-appearance:none}
+.control::placeholder{color:#a0ada2;text-align:center}
+.control:focus,.trigger:focus-visible{border-color:var(--ink);box-shadow:0 0 0 3px rgba(155,220,40,.24)}
+.ltr{direction:ltr;text-align:center}
+/* Requested fields: left-to-right layout and left alignment */
+#f-project,#f-foreman,#f-apps{direction:rtl;text-align:right}
+#f-project label,#f-foreman .lbl,#f-apps .lbl{direction:rtl;text-align:right}
+#f-project .control,#f-foreman .trigger,#f-apps .trigger{direction:rtl;text-align:right}
+#f-foreman .trigger .tx,#f-apps .trigger .tx{direction:rtl;text-align:right}
+#f-apps .chips{direction:rtl;justify-content:flex-start}
+#f-apps .chip{direction:rtl}
+
+.field.bad .control,.field.bad .trigger{border-color:var(--danger)}
+.err{margin:6px 2px 0;font-size:12.5px;color:var(--danger);min-height:0;text-align:center}
+.err:empty{display:none}
+textarea.control{resize:none;min-height:84px;line-height:1.8;overflow:hidden;text-align:right}
+
+/* dropdown trigger */
+.trigger{width:100%;min-height:52px;padding:8px 14px;background:#fff;border:1px solid var(--line-2);border-radius:12px;display:flex;align-items:center;
+  justify-content:space-between;gap:10px;cursor:pointer;text-align:center;transition:border-color .15s,box-shadow .15s,transform .08s}
+.trigger:active{transform:scale(.99)}
+.trigger .ph{color:#a0ada2}
+.trigger svg{flex:none;color:var(--muted)}
+.trigger .tx{flex:1;min-width:0;text-align:center;overflow-wrap:anywhere}
+.chips{display:flex;flex-wrap:wrap;gap:6px;flex:1;min-width:0}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--bronze-soft);color:#36551d;border:1px solid #d5e9b5;border-radius:999px;padding:2px 6px 2px 12px;font-size:13.5px}
+.chip [data-rm]{all:unset;cursor:pointer;width:22px;height:22px;display:grid;place-items:center;border-radius:50%;color:#5c8424}
+.chip [data-rm]:hover{background:#e1f2c7}
+
+/* activities */
+.sec-title{font-size:14px;font-weight:600;margin:26px 2px 0;color:var(--ink)}
+.act-head{display:flex;justify-content:center;align-items:center;margin-bottom:12px;padding-bottom:10px;border-bottom:1px dashed var(--line-2)}
+.act-title{font-weight:700;color:var(--ink)}
+.pfx{display:inline-block;margin-inline-start:6px;padding:0 9px;border-radius:999px;background:var(--bronze-soft);border:1px solid #d5e9b5;color:#36551d;font-weight:600;font-size:13px;white-space:nowrap}
+.act-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.25fr);gap:8px;margin-top:14px;align-items:end}
+.act-grid .field{min-width:0;margin-top:0}
+.act-grid .control{min-width:0;padding-inline:6px}
+.duration-pair{display:grid;grid-template-columns:1fr 1fr;gap:6px;min-width:0}
+.duration-pair .control{min-width:0;text-align:center;padding:8px 3px}
+.unit-wrap{min-width:0}
+.unit-wrap .lbl{margin-bottom:6px}
+.unit-box{min-height:52px;border:1px dashed var(--line-2);border-radius:12px;background:#f1f4f1;color:#4d5d51;font-weight:600;font-size:14.5px;
+  display:flex;align-items:center;justify-content:center;gap:5px;padding:0 6px;user-select:none;cursor:not-allowed;white-space:nowrap}
+.unit-box svg{flex:none;color:#8a988d}
+.unit-box.set{background:var(--bronze-soft);border-style:solid;border-color:#d5e9b5;color:#36551d}
+.unit-box.set svg{color:#6e9a2a}
+
+/* stop (per activity) */
+.stop-box{margin-top:16px;padding:12px;border:1px solid var(--warn-line);background:var(--warn-soft);border-radius:12px}
+.stop-box .stop-title{text-align:center;font-weight:600;font-size:13.5px;color:var(--warn-text);margin:0 0 10px}
+.stop-box .control,.stop-box .trigger{background:#fff}
+.stop-box .field+.field{margin-top:12px}
+
+/* submit */
+.submit{margin-top:22px;width:100%;min-height:58px;border:0;border-radius:14px;background:var(--ink);color:#f7fff7;font-weight:600;font-size:16.5px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 10px 24px -12px rgba(20,37,26,.6);transition:transform .08s,background .15s}
+.submit:hover{background:var(--ink-2)}
+.submit:active{transform:scale(.985)}
+.submit[disabled]{opacity:.75;cursor:progress}
+.spin{width:18px;height:18px;border-radius:50%;border:2px solid rgba(247,242,232,.35);border-top-color:#f7fff7;animation:sp .7s linear infinite;display:none}
+.submit.loading .spin{display:block}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+/* sheet */
+.overlay{position:fixed;inset:0;background:rgba(20,19,17,.45);opacity:0;pointer-events:none;transition:opacity .2s;z-index:50}
+.overlay.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;inset-inline:0;bottom:0;margin:0 auto;max-width:520px;background:#fff;border-radius:22px 22px 0 0;z-index:51;
+  transform:translateY(105%);transition:transform .24s cubic-bezier(.2,.8,.2,1);padding:10px 16px calc(18px + env(safe-area-inset-bottom,0px));max-height:80vh;display:flex;flex-direction:column;outline:none}
+.sheet.on{transform:none}
+.grab{width:38px;height:4px;border-radius:4px;background:var(--line-2);margin:0 auto 10px}
+.sheet h3{margin:0 2px 8px;font-size:15px;font-weight:600;text-align:center}
+.list{overflow:auto;-webkit-overflow-scrolling:touch}
+.item{width:100%;min-height:52px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;border:0;background:none;border-radius:12px;cursor:pointer;text-align:right;font-size:15.5px}
+.item:active{background:var(--ivory)}
+.item.sel{background:var(--bronze-soft);color:#5a4524;font-weight:600}
+.item .tick{opacity:0;color:var(--bronze)}
+.item.sel .tick{opacity:1}
+.ugrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ugrid .item{justify-content:center;border:1px solid var(--line);font-size:14.5px;padding:8px 6px}
+.ugrid .item.sel{border-color:var(--bronze)}
+.done{margin-top:10px;min-height:50px;border:0;border-radius:12px;background:var(--ink);color:#f7fff7;font-weight:600;cursor:pointer}
+
+/* toast */
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translate(-50%,24px);opacity:0;pointer-events:none;z-index:60;width:calc(100% - 32px);max-width:480px;
+  background:var(--ink);color:#f7fff7;border-radius:14px;padding:14px 16px;display:flex;gap:10px;align-items:flex-start;box-shadow:0 14px 34px -14px rgba(0,0,0,.6);transition:opacity .2s,transform .25s}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.toast .dot{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;margin-top:1px;background:var(--ok)}
+.toast.error .dot{background:var(--danger)}
+.toast .t{font-size:14.5px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* time pairs: hour is first in focus order, still shown on the left */
+.time-pair,.duration-pair{direction:ltr}
+#f-project .trigger,#f-project .trigger .tx{direction:rtl;text-align:right}
+#project{margin-top:8px}
+#f-project{margin-top:14px}
+#f-project .lbl,#f-project .trigger .tx,#f-project .trigger .ph,#f-project .control,#f-project .control::placeholder,#f-project .err{text-align:right}
+[hidden]{display:none!important}
+.hours{margin-top:14px;padding:9px 12px;border-radius:12px;background:var(--bronze-soft);border:1px solid #d5e9b5;color:#36551d;font-size:13.5px;text-align:center}
+.hours.warn{background:var(--warn-soft);border-color:var(--warn-line);color:var(--warn-text)}
+.act-head{position:relative}
+.act-rm{position:absolute;left:0;top:0;border:0;background:none;color:var(--danger);font-size:12.5px;cursor:pointer;padding:2px 4px}
+.add-act{margin-top:14px;width:100%;min-height:50px;border:1px dashed var(--line-2);border-radius:12px;background:#fff;color:var(--ink);font-weight:600;cursor:pointer}
+.search{margin-bottom:8px;flex:none;text-align:right}
+.search::placeholder{text-align:right}
+.sheet .list{min-height:0}
+.empty{text-align:center;color:var(--muted);padding:16px}
+.sum{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0 2px;font-size:14px}
+.sum dt{color:var(--muted)}
+.sum dd{margin:0;overflow-wrap:anywhere;white-space:pre-line}
+.sum-warn{margin:0 0 10px;padding:9px 12px;border-radius:12px;background:var(--warn-soft);border:1px solid var(--warn-line);color:var(--warn-text);font-size:13.5px}
+.link{display:block;width:100%;margin-top:10px;border:0;background:none;color:var(--muted);font-size:13.5px;text-decoration:underline;cursor:pointer;padding:8px}
+.pending{background:var(--warn-soft);border-color:var(--warn-line);color:var(--warn-text);text-align:center;font-size:13.5px}
+.pending button{margin:8px 4px 0;min-height:40px;padding:0 16px;border:0;border-radius:10px;background:var(--ink);color:#f7fff7;cursor:pointer}
+/* iOS zooms the page when a focused field is under 16px */
+.control,.search{font-size:16px}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="brand">IROX</div>
+  <h1>گزارش روزانه</h1>
+  <p>ثبت عملکرد روزانه استادکاران</p>
+</div></header>
+
+<main class="wrap">
+<div class="card pending" id="pending" role="status" hidden></div>
+<form id="form" novalidate autocomplete="off">
+
+  <div class="card">
+    <div class="field" id="f-date">
+      <span class="lbl">تاریخ گزارش</span>
+      <button type="button" class="trigger" id="date-btn" aria-haspopup="listbox"></button>
+      <p class="err"></p>
+    </div>
+    <div class="time-row">
+      <div class="field" id="f-start">
+        <label>ساعت شروع</label>
+        <div class="time-pair">
+          <input id="start-hour" class="control ltr time-part" inputmode="numeric" placeholder="ساعت" maxlength="2" aria-label="ساعت شروع" autocomplete="off">
+          <input id="start-minute" class="control ltr time-part" inputmode="numeric" placeholder="دقیقه" maxlength="2" aria-label="دقیقه شروع" autocomplete="off">
+        </div>
+        <div class="tprev" id="start-prev" aria-live="polite"></div>
+        <p class="err"></p>
+      </div>
+      <div class="field" id="f-end">
+        <label>ساعت پایان</label>
+        <div class="time-pair">
+          <input id="end-hour" class="control ltr time-part" inputmode="numeric" placeholder="ساعت" maxlength="2" aria-label="ساعت پایان" autocomplete="off">
+          <input id="end-minute" class="control ltr time-part" inputmode="numeric" placeholder="دقیقه" maxlength="2" aria-label="دقیقه پایان" autocomplete="off">
+        </div>
+        <div class="tprev" id="end-prev" aria-live="polite"></div>
+        <p class="err"></p>
+      </div>
+    </div>
+    <div class="field" id="f-project">
+      <span class="lbl">نام پروژه</span>
+      <button type="button" class="trigger" id="project-btn" aria-haspopup="listbox"></button>
+      <input id="project" class="control" type="text" placeholder="نام پروژه را وارد کنید" aria-label="نام پروژه" autocomplete="off" hidden>
+      <p class="err"></p>
+    </div>
+    <div class="field" id="f-foreman">
+      <span class="lbl">استادکار</span>
+      <button type="button" class="trigger" id="foreman-btn" aria-haspopup="listbox"><span class="ph">انتخاب استادکار</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
+      <input id="foreman" type="hidden" value="">
+      <p class="err"></p>
+    </div>
+    <div class="field" id="f-code" hidden>
+      <label for="code">کد شخصی استادکار</label>
+      <input id="code" class="control ltr" type="password" inputmode="numeric" maxlength="12" autocomplete="off">
+      <p class="err"></p>
+    </div>
+    <div class="field" id="f-apps">
+      <span class="lbl">شاگردان</span>
+      <button type="button" class="trigger" id="apps-btn" aria-haspopup="listbox"><span class="ph">انتخاب شاگرد</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
+      <p class="err"></p>
+    </div>
+  </div>
+
+  <div class="sec-title">فعالیت‌ها</div>
+  <div id="acts"></div>
+  <button type="button" class="add-act" id="add-act">＋ افزودن فعالیت</button>
+  <div class="hours" id="hours" aria-live="polite" hidden></div>
+
+  <div class="card">
+    <div class="stop-box" style="margin-top:0">
+      <p class="stop-title">توقف در کارها</p>
+      <div class="field" id="f-stop-reason">
+        <label for="stop-reason">علت</label>
+        <textarea id="stop-reason" class="control" rows="2" placeholder="علت توقف را بنویسید" autocomplete="off"></textarea>
+        <p class="err"></p>
+      </div>
+      <div class="field" id="f-stop">
+        <label>مدت توقف</label>
+        <div class="time-pair">
+          <input id="stop-hour" class="control ltr time-part" inputmode="numeric" placeholder="ساعت" maxlength="2" aria-label="ساعت توقف" autocomplete="off">
+          <input id="stop-minute" class="control ltr time-part" inputmode="numeric" placeholder="دقیقه" maxlength="2" aria-label="دقیقه توقف" autocomplete="off">
+        </div>
+        <div class="tprev" id="stop-prev" aria-live="polite"></div>
+        <p class="err"></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="field">
+      <label for="notes">توضیحات اضافه</label>
+      <textarea id="notes" class="control" placeholder="مشکلات، اتفاقات، کمبود مصالح یا پیشنهادها..."></textarea>
+    </div>
+  </div>
+
+  <button type="submit" class="submit" id="submit"><span class="spin" aria-hidden="true"></span><span id="submit-t">ثبت گزارش روزانه</span></button>
+  <button type="button" class="link" id="clear-form">پاک کردن فرم</button>
+</form>
+</main>
+
+<div class="overlay" id="overlay"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" tabindex="-1" inert><div class="grab"></div><h3 id="sheet-t"></h3><input id="sheet-search" class="control search" type="search" placeholder="جستجو..." aria-label="جستجو" autocomplete="off" hidden><div class="list" id="sheet-list"></div><button type="button" class="done" id="sheet-done" hidden>تأیید</button></div>
+<div class="toast" id="toast" role="status" aria-live="polite"><span class="dot"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" id="toast-ic"><path d="M20 6 9 17l-5-5"/></svg></span><span class="t" id="toast-t"></span></div>
+
+<script>
+/* ===== Settings (edit here) ===== */
+const CONFIG = {
+  WEBHOOK_URL: 'https://dpihhthgwur.app.n8n.cloud/webhook/d3796068-faef-4c8c-9b6e-d3056aca5d58',
+  TIMEOUT_MS: 20000,
+  PROJECTS: ['کیلان', 'آبسرد'],
+  REQUIRE_CODE: false, // فقط بعد از افزودن بررسی کد در n8n مقدار را true کنید
+  DATE_DAYS_BACK: 7,
+  MIN_ACTIVITIES: 3,
+  FOREMEN: ['مسعود یعقوبی', 'مهدی موسوی', 'امیر نوری', 'صادق موسوی', 'مجتبی موسوی', 'احمد موسوی'],
+  APPRENTICES: ['مصطفی موسوی', 'دلاور حسینی', 'رمضان زارعی', 'حامد'],
+  ACTIVITY_COUNT: 4,
+  ACTIVITY_LABELS: ['اول','دوم','سوم','چهارم'],
+  MSG_OK: 'گزارش شما با موفقیت ثبت شد.',
+  MSG_FAIL: 'ارسال گزارش انجام نشد. لطفاً دوباره تلاش کنید.'
+};
+
+// <pure>
+const toLatin = s => String(s).replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+const digitsOf = (s, max) => toLatin(s).replace(/\D/g, '').slice(0, max);
+function cleanQty(v){ let s = toLatin(v).replace(/[٫,،]/g, '.').replace(/[^\d.]/g, ''); const i = s.indexOf('.'); if (i !== -1) s = s.slice(0, i + 1) + s.slice(i + 1).replace(/\./g, ''); return s.slice(0, 9); }
+// </pure>
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function newId(){ return (typeof crypto !== 'undefined' && crypto.randomUUID) ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2, 10); }
+function autoGrow(t){ t.style.height = 'auto'; t.style.height = (t.scrollHeight + t.offsetHeight - t.clientHeight) + 'px'; }
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const CHEV = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
+const LOCK = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
+const ACTIVITY_CATALOG = [
+  { name:'اسکلت', items:[
+    ['P01','اضافه بنا با تیرآهن','کیلو'],['P02','تیرچه فوم حرارتی','متر'],['P03','تیر و ستون و اتصالات','کیلو'],['P04','بادبند تک و دوبل','کیلو'],['P05','میلگرد و رابیتس دولایه','متر']
+  ]},
+  { name:'فلاشینگ', items:[
+    ['K01','فلاشینگ راسته','متر'],['K02','فلاشینگ سینه با شاسی و پلیت‌کوبی','متر'],['K03','فلاشینگ شکستگی‌دار (فقط شکستگی)','عدد'],['K04','فلاشینگ دور پرگولا یا ستون','متر'],['K05','فلاشینگ قاب پنجره','متر'],['K06','ساخت فلاورباکس','کیلو'],['K07','فلاشینگ حلال','متر'],['K08','شاسی زیرکاری فلاشینگ','کیلو'],['K09','فلاشینگ پیشانی با شاسی‌کشی','متر'],['K10','بستن انتهای فلاشینگ','عدد'],['K11','زدن تسمه‌ها و سوراخ‌کاری داخل فلاورباکس','ساعت']
+  ]},
+  { name:'والپست', items:[
+    ['A01','وادار انتهایی و میانی ۱۰ و ۱۵ همراه با اتصالات','عدد'],['A02','منقطع ستونی و سقفی و زیرنعلی','عدد'],['A03','نعل‌درگاه و وادار افقی','متر'],['A04','نبشی‌کشی زیر و روی دیوار','متر'],['A05','سرهمی انتهایی و میانی','عدد'],['A06','ساخت شاسی والهنگ','عدد'],['A07','جان‌پناه','عدد'],['A08','والپست و نبشی ساخت و نصب','عدد'],['A09','گیره و قلاب','عدد'],['A10','والپست دیوار محوطه نبشی','عدد'],['A11','والپست دیوار محوطه پروفیل','عدد'],['A12','انتهایی و میانی ۱۰ و ۱۵ با اتصالات در فلز','عدد'],['A13','منقطع و ستونی و سقفی و زیرنعلی','عدد'],['A14','والپست با نبشی ساخت و نصب','عدد'],['A15','کندن والپست','عدد'],['A16','ساخت و نصب وادار میانی','عدد']
+  ]},
+  { name:'فریم و پروفیل‌کشی', items:[
+    ['G01','ساخت و نصب فریم ۴۰×۸۰','کیلو'],['G02','ساخت و نصب فریم ۴۰×۴۰','کیلو'],['G03','ساخت و نصب فریم دوبل و سوبل ۴۰×۸۰','کیلو'],['G04','ساخت و نصب فریم ۱×۲ به پایین','عدد'],['G05','درآوردن هر کنج در فریم','عدد'],['G06','هندریل ۳ متر به پایین','عدد'],['G07','هندریل ۳ متر به بالا','کیلو'],['G08','پرگولا','کیلو'],['G09','نصب فریم حلال (فقط حلالی)','کیلو'],['G10','قوطی کف پله','کیلو'],['G11','شاسی‌کشی کناف','متر'],['G12','شاسی‌کشی چوب سقف در اسکلت فلزی','کیلو'],['G13','شاسی‌کشی ترموکف','کیلو'],['G14','قوطی‌کشی یا تیرآهن‌کشی روی چاله آسانسور','کیلو'],['G15','پروفیل‌کشی','کیلو']
+  ]},
+  { name:'شیروانی', items:[
+    ['B01','ساخت و نصب خرپا و تیرریزی','کیلو'],['B02','نما لمبه','متر'],['B03','ورق پرچین با فوم','متر'],['B04','ورق پرچین با پشم سنگ یا شیشه','متر'],['B05','ورق با فوم ساده','متر'],['B06','ورق با پشم سنگ یا شیشه','متر'],['B07','گاتر','متر'],['B08','برف‌گیر','متر'],['B09','ورق با فوم سخت و شیب زیاد','—']
+  ]},
+  { name:'خرده‌کاری', items:[
+    ['D01','حصار کارگاهی پروفیل‌کشی و ورق‌کوبی','متر'],['D02','ساخت چهارپایه','کیلو'],['D03','درب موقت کارگاهی','متر'],['D04','نردبان','کیلو'],['D05','جای تانکر','کیلو'],['D06','درب آب‌انبار','کیلو'],['D07','نرده','—'],['D08','قفسه انباری','کیلو'],['D09','تخریب','ساعت'],['D10','خرده‌کاری','ساعت']
+  ]},
+  { name:'پلیت', items:[
+    ['C01','پلیت ۱۰×۲۰','عدد'],['C02','پلیت ۲۰×۲۰','عدد'],['C03','پلیت ۳۰×۳۰','عدد'],['C04','پلیت ۴۰×۴۰','عدد'],['C05','پلیت ۱۰×۲۰ چسبی','عدد'],['C06','پلیت ۲۰×۲۰ چسبی','عدد'],['C07','پلیت ۳۰×۳۰ چسبی','عدد'],['C08','پلیت ۴۰×۴۰ چسبی','عدد']
+  ]},
+  { name:'شاسی‌کشی نما', items:[
+    ['F01','شاسی‌کشی نمای مدرن و ساده','متر'],['F02/F03','شاسی‌کشی نمای کلاسیک','متر'],['F04','شاسی‌کشی نمای چسبی','متر'],['F05','اسکلت زیرشاسی','کیلو'],['F06','شاسی‌کشی چسبی دیوار محوطه','متر'],['F07','شاسی‌کشی رابیتس دیوار محوطه','متر'],['F08','رایزرهای داخلی؛ دور لوله، زیر و روی فریم','متر'],['F09','شاسی‌کشی چاله آسانسور و دور درب آسانسور','متر'],['F10','شاسی‌کشی TV و شومینه چسبی','متر'],['F11','شاسی‌کشی TV و شومینه رابیتس (سیمان) و دیوار کاذب داخلی','متر'],['F12','میلگرد و رابیتس داخل تیرآهن','متر'],['F13','سقف کاذب برای گچ با رابیتس‌بندی','متر'],['F14','رابیتس‌کوبی تیر و ستون با تفنگ','متر'],['F15','ناودان‌کشی نمای سبک هر فارسی ۵۰۰','متر'],['F16','میلگرد و رابیتس روی ستون فلزی','متر'],['F17','ناودان‌کشی همکف','متر'],['F18','ناودانی‌کشی نما','متر'],['F19','فارسی کردن ناودانی‌ها','عدد'],['F20','نبشی آبچکان برای شاسی آماده','متر']
+  ]}
+];
+const N = CONFIG.ACTIVITY_COUNT;
+const state = { date: '', dateFixed: false, projectOther: false, foreman: '', apprentices: [], categories: Array(N).fill(null), selectedActivities: Array(N).fill(null) };
+let submissionId = newId();
+
+/* ----- activities ----- */
+function activityMarkup(i){
+  const lab = `فعالیت ${CONFIG.ACTIVITY_LABELS[i] || (i + 1)}`;
+  return `
+  <section class="card" data-i="${i}">
+    <div class="act-head"><span class="act-title">${lab}</span>${i ? `<button type="button" class="act-rm" aria-label="حذف ${lab}">حذف</button>` : ''}</div>
+
+    <div class="field" data-role="cat">
+      <span class="lbl">سرفصل</span>
+      <button type="button" class="trigger cat-btn" data-i="${i}" aria-haspopup="listbox" aria-label="سرفصل ${lab}"></button>
+      <p class="err"></p>
+    </div>
+
+    <div class="field" data-role="title">
+      <span class="lbl">عنوان فعالیت</span>
+      <button type="button" class="trigger act-btn" data-i="${i}" aria-haspopup="listbox" aria-label="عنوان ${lab}"></button>
+      <p class="err"></p>
+    </div>
+
+    <div class="act-grid">
+      <div class="field" data-role="qty"><label>مقدار</label>
+        <input class="control ltr qty-in" inputmode="decimal" placeholder="0" aria-label="مقدار ${lab}" autocomplete="off"><p class="err"></p></div>
+      <div class="unit-wrap"><span class="lbl">واحد</span>
+        <div class="unit-box" id="unit-${i}" role="status" aria-label="واحد ${lab} (خودکار و قفل)"></div></div>
+      <div class="field" data-role="dur"><label>مدت</label>
+        <div class="duration-pair">
+          <input id="dur-hour-${i}" class="control ltr duration-part" inputmode="numeric" placeholder="ساعت" maxlength="3" aria-label="ساعت مدت ${lab}" autocomplete="off">
+          <input id="dur-minute-${i}" class="control ltr duration-part" inputmode="numeric" placeholder="دقیقه" maxlength="2" aria-label="دقیقه مدت ${lab}" autocomplete="off">
+        </div><p class="err"></p></div>
+    </div>
+  </section>`;
+}
+function refreshActivity(i){
+  const card = $(`#acts .card[data-i="${i}"]`); if (!card) return;
+  const cat = state.categories[i];
+  const act = state.selectedActivities[i];
+  const catBtn = $('.cat-btn', card);
+  catBtn.innerHTML = `<span class="tx">${cat ? esc(cat) : '<span class="ph">انتخاب سرفصل</span>'}</span>${CHEV}`;
+  const actBtn = $('.act-btn', card);
+  const prefix = cat ? `<span class="pfx">${esc(cat)}:</span>` : '';
+  const text = act ? esc(act.title) : '<span class="ph">' + (cat ? 'انتخاب عنوان فعالیت' : 'ابتدا سرفصل را انتخاب کنید') + '</span>';
+  actBtn.innerHTML = `<span class="tx">${prefix}${text}</span>${CHEV}`;
+  const unit = $('#unit-' + i);
+  unit.classList.toggle('set', !!act);
+  unit.innerHTML = `${LOCK}<span>${act ? esc(act.unit) : '—'}</span>`;
+}
+function pickCategory(i, thenActivity){
+  openSheet({
+    title:'انتخاب سرفصل', options:ACTIVITY_CATALOG.map(x => x.name), selected: state.categories[i] ? [state.categories[i]] : [],
+    onChange: selected => {
+      const name = selected[0]; if (!name) return;
+      if (name !== state.categories[i]) { state.categories[i] = name; state.selectedActivities[i] = null; }
+      refreshActivity(i); changed();
+      const card = $(`#acts .card[data-i="${i}"]`);
+      clearErr($('.cat-btn', card));
+      if (thenActivity && !state.selectedActivities[i]) Promise.resolve().then(() => pickActivity(i));
+    }
+  });
+}
+function pickActivity(i){
+  const category = ACTIVITY_CATALOG.find(x => x.name === state.categories[i]);
+  if (!category) { pickCategory(i, true); return; }
+  openSheet({
+    title:'انتخاب فعالیت · ' + category.name,
+    options:category.items.map(x => x[1]), selected: state.selectedActivities[i] ? [state.selectedActivities[i].title] : [],
+    onChange: chosen => {
+      const item = category.items.find(x => x[1] === chosen[0]);
+      if (!item) return;
+      state.selectedActivities[i] = { code:item[0], title:item[1], unit:item[2], category:category.name };
+      refreshActivity(i); changed();
+      clearErr($(`#acts .card[data-i="${i}"] .act-btn`));
+    }
+  });
+}
+function renderActivities(){
+  $('#acts').innerHTML = Array.from({length: N}, (_, i) => activityMarkup(i)).join('');
+  $$('#acts .card').forEach((c, i) => {
+    $('.cat-btn', c).addEventListener('click', () => pickCategory(i, true));
+    $('.act-btn', c).addEventListener('click', () => pickActivity(i));
+    const rm = $('.act-rm', c);
+    if (rm) rm.addEventListener('click', () => removeActivity(i));
+    refreshActivity(i);
+  });
+  showActivities(CONFIG.MIN_ACTIVITIES);
+}
+let visibleActs = 0;
+function showActivities(n){
+  visibleActs = Math.max(CONFIG.MIN_ACTIVITIES, Math.min(N, n));
+  $$('#acts .card').forEach((c, i) => {
+    c.hidden = i >= visibleActs;
+    const rm = $('.act-rm', c); if (rm) rm.hidden = i !== visibleActs - 1 || i < CONFIG.MIN_ACTIVITIES;
+  });
+  $('#add-act').hidden = visibleActs >= N;
+}
+function removeActivity(i){
+  const card = $(`#acts .card[data-i="${i}"]`);
+  state.categories[i] = null; state.selectedActivities[i] = null;
+  $$('input', card).forEach(x => x.value = '');
+  $$('.field', card).forEach(f => { f.classList.remove('bad'); const p = $('.err', f); if (p) p.textContent = ''; });
+  refreshActivity(i); showActivities(i); changed();
+}
+$('#add-act').addEventListener('click', () => { showActivities(visibleActs + 1); changed(); });
+renderActivities();
+
+/* ----- masks ----- */
+document.addEventListener('input', e => {
+  const t = e.target;
+  if (t.classList.contains('time-part')) {
+    t.value = digitsOf(t.value, 2); clearErr(t); updatePreview(t.id.split('-')[0]);
+    if (t.id.endsWith('-hour') && t.value.length === 2 && String(e.inputType).startsWith('insert')) $('#' + t.id.replace('-hour', '-minute')).focus();
+  }
+  else if (t.classList.contains('duration-part')) { t.value = digitsOf(t.value, t.id.includes('-hour-') ? 3 : 2); clearErr(t); }
+  else if (t.classList.contains('qty-in')) { t.value = cleanQty(t.value); clearErr(t); }
+  else if (t.id === 'notes' || t.id === 'stop-reason') { autoGrow(t); clearErr(t); }
+  else if (t.type === 'text' || t.id === 'code') clearErr(t);
+  if (t.closest('#form')) changed();
+});
+
+/* Enter in single-line fields moves to the next field instead of submitting the report */
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Enter' || e.isComposing) return;
+  const t = e.target;
+  if (!(t instanceof HTMLElement) || t.tagName !== 'INPUT') return;
+  e.preventDefault();
+  const list = $$('#form input:not([type="hidden"]), #form textarea').filter(x => x.offsetParent !== null);
+  const nx = list[list.indexOf(t) + 1];
+  if (nx) nx.focus();
+});
+
+/* ----- errors ----- */
+function setErr(fieldId, msg){ const f = typeof fieldId === 'string' ? document.getElementById(fieldId) : fieldId; if (!f) return; f.classList.add('bad'); const p = $('.err', f); if (p) p.textContent = msg; }
+function clearErr(inp){ const f = inp.closest('.field'); if (!f) return; f.classList.remove('bad'); const p = $('.err', f); if (p) p.textContent = ''; }
+
+/* ----- bottom sheet ----- */
+const overlay = $('#overlay'), sheet = $('#sheet'), listEl = $('#sheet-list'), doneBtn = $('#sheet-done');
+let lastFocus = null;
+let sheetConfirm = null;
+let sheetSelection = null;
+const searchEl = $('#sheet-search');
+const searchKey = s => toLatin(s).replace(/ي/g, 'ی').replace(/ك/g, 'ک').replace(/[أإآ]/g, 'ا').replace(/[\u200c\s‌]+/g, '').toLowerCase();
+searchEl.addEventListener('input', () => {
+  const q = searchKey(searchEl.value); let n = 0;
+  $$('.item', listEl).forEach(b => { const ok = searchKey(b.dataset.v).includes(q); b.hidden = !ok; if (ok) n++; });
+  let em = $('.empty', listEl);
+  if (!em) { em = document.createElement('div'); em.className = 'empty'; em.textContent = 'موردی پیدا نشد.'; listEl.appendChild(em); }
+  em.hidden = n > 0;
+});
+function openSheet({ title, options, selected, multi, grid, confirm, onChange }){
+  searchEl.value = ''; searchEl.hidden = options.length <= 8;
+  lastFocus = document.activeElement;
+  $('#sheet-t').textContent = title;
+  const sel = new Set(selected);
+  sheetSelection = sel;
+  sheetConfirm = confirm ? onChange : null;
+  listEl.className = 'list' + (grid ? ' ugrid' : '');
+  const tick = '<svg class="tick" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
+  listEl.innerHTML = options.map(o => `<button type="button" class="item${sel.has(o) ? ' sel' : ''}" data-v="${esc(o)}" role="option" aria-selected="${sel.has(o)}"><span>${esc(o)}</span>${grid ? '' : tick}</button>`).join('');
+  doneBtn.hidden = !(multi || confirm);
+  doneBtn.textContent = 'تأیید';
+  listEl.onclick = e => {
+    const b = e.target.closest('.item'); if (!b) return;
+    const v = b.dataset.v;
+    if (multi) {
+      sel.has(v) ? sel.delete(v) : sel.add(v);
+      b.classList.toggle('sel', sel.has(v));
+      b.setAttribute('aria-selected', sel.has(v));
+      onChange(options.filter(x => sel.has(x)));
+    } else if (confirm) {
+      sel.clear(); sel.add(v);
+      $$('.item', listEl).forEach(item => {
+        const isSelected = item.dataset.v === v;
+        item.classList.toggle('sel', isSelected);
+        item.setAttribute('aria-selected', String(isSelected));
+      });
+    } else { onChange([v]); closeSheet(); }
+  };
+  showSheet();
+}
+function showSheet(){
+  $('#toast').classList.remove('on');
+  sheet.inert = false; overlay.classList.add('on'); sheet.classList.add('on'); listEl.scrollTop = 0; sheet.focus({ preventScroll: true });
+}
+function closeSheet(){
+  overlay.classList.remove('on'); sheet.classList.remove('on'); sheet.inert = true;
+  sheetConfirm = null; sheetSelection = null;
+  if (lastFocus) lastFocus.focus({ preventScroll: true });
+}
+overlay.addEventListener('click', closeSheet);
+doneBtn.addEventListener('click', () => {
+  if (sheetConfirm) sheetConfirm(sheetSelection ? Array.from(sheetSelection) : []);
+  sheetConfirm = null; sheetSelection = null;
+  closeSheet();
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.classList.contains('on')) closeSheet(); });
+
+/* foreman selection */
+function renderForeman(){
+  const b = $('#foreman-btn');
+  const chev = b.lastElementChild;
+  b.innerHTML = state.foreman
+    ? `<span class="tx">${esc(state.foreman)}</span>`
+    : '<span class="ph tx">انتخاب استادکار</span>';
+  b.appendChild(chev);
+  $('#foreman').value = state.foreman;
+  if (state.foreman) clearErr($('#foreman'));
+}
+$('#foreman-btn').addEventListener('click', () => {
+  openSheet({
+    title: 'انتخاب استادکار',
+    options: CONFIG.FOREMEN,
+    selected: state.foreman ? [state.foreman] : [],
+    multi: false,
+    confirm: true,
+    onChange: v => { state.foreman = v[0] || ''; $('#code').value = ''; renderForeman(); changed(); }
+  });
+});
+
+/* apprentices */
+function renderApps(){
+  const b = $('#apps-btn'); const chev = b.lastElementChild;
+  const inner = state.apprentices.length
+    ? '<span class="chips">' + state.apprentices.map(n => `<span class="chip">${esc(n)}<span role="button" tabindex="0" data-rm="${esc(n)}" aria-label="حذف ${esc(n)}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></span></span>`).join('') + '</span>'
+    : '<span class="ph tx">انتخاب شاگرد</span>';
+  b.innerHTML = inner; b.appendChild(chev);
+  if (state.apprentices.length) clearErr(b);
+}
+$('#apps-btn').addEventListener('keydown', e => {
+  const rm = e.target.closest && e.target.closest('[data-rm]');
+  if (!rm || (e.key !== 'Enter' && e.key !== ' ')) return;
+  e.preventDefault(); e.stopPropagation();
+  state.apprentices = state.apprentices.filter(n => n !== rm.dataset.rm); renderApps(); changed(); $('#apps-btn').focus();
+});
+$('#apps-btn').addEventListener('click', e => {
+  const rm = e.target.closest('[data-rm]');
+  if (rm) { e.stopPropagation(); state.apprentices = state.apprentices.filter(n => n !== rm.dataset.rm); renderApps(); changed(); return; }
+  openSheet({ title: 'شاگردان', options: CONFIG.APPRENTICES, selected: state.apprentices, multi: true, onChange: v => { state.apprentices = v; renderApps(); changed(); } });
+});
+
+/* ----- toast ----- */
+let toastTimer;
+function toast(msg, type){
+  const t = $('#toast'); t.className = 'toast on' + (type === 'error' ? ' error' : '');
+  $('#toast-t').textContent = msg;
+  $('#toast-ic').innerHTML = type === 'error' ? '<path d="M18 6 6 18M6 6l12 12"/>' : '<path d="M20 6 9 17l-5-5"/>';
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('on'), type === 'error' ? 6500 : 4500);
+}
+
+/* ----- time helpers: hour + minute inputs -> "8:05" ----- */
+const fmtHM = (h, m) => `${Number(h || 0)}:${String(Number(m || 0)).padStart(2, '0')}`;
+function timeParts(prefix){
+  return { hour: digitsOf($('#' + prefix + '-hour').value, 2), minute: digitsOf($('#' + prefix + '-minute').value, 2) };
+}
+function timeText(prefix){
+  const { hour, minute } = timeParts(prefix);
+  if (!hour && !minute) return '';
+  return fmtHM(hour, minute);
+}
+function updatePreview(prefix){ const el = document.getElementById(prefix + '-prev'); if (el) el.textContent = timeText(prefix); }
+function timeOutOfRange(prefix){
+  const { hour, minute } = timeParts(prefix);
+  return (hour !== '' && Number(hour) > 23) || (minute !== '' && Number(minute) > 59);
+}
+function durationParts(index){
+  return {
+    hour: digitsOf($('#dur-hour-' + index).value, 3),
+    minute: digitsOf($('#dur-minute-' + index).value, 2)
+  };
+}
+function durationText(index){
+  const { hour, minute } = durationParts(index);
+  if (!hour && !minute) return '';
+  return fmtHM(hour, minute);
+}
+
+/* ----- validate & build payload ----- */
+function collect(){
+  let bad = false, first = null;
+  $$('.field.bad').forEach(f => { f.classList.remove('bad'); const p = $('.err', f); if (p) p.textContent = ''; });
+  const mark = (f, msg) => { setErr(f, msg); bad = true; const el = typeof f === 'string' ? document.getElementById(f) : f; if (!first) first = el; };
+  [['start', 'f-start'], ['end', 'f-end']].forEach(([p, f]) => {
+    const parts = timeParts(p);
+    if (!parts.hour) {
+      mark(f, 'وارد کردن ساعت الزامی است.');
+    } else if (timeOutOfRange(p)) {
+      mark(f, 'ساعت باید ۰ تا ۲۳ و دقیقه ۰ تا ۵۹ باشد.');
+    }
+  });
+
+  // توقف اختیاری است؛ اما علت و مدت باید با هم وارد شوند.
+  const stopReason = $('#stop-reason').value.trim();
+  const stopP = timeParts('stop');
+  const hasStop = stopP.hour !== '' || stopP.minute !== '';
+  if (stopReason || hasStop) {
+    if (!stopReason) mark('f-stop-reason', 'علت توقف را وارد کنید.');
+    if (!hasStop) mark('f-stop', 'ساعت و دقیقه توقف را وارد کنید.');
+    else if (timeOutOfRange('stop')) mark('f-stop', 'ساعت باید ۰ تا ۲۳ و دقیقه ۰ تا ۵۹ باشد.');
+  }
+
+  if (!bad && hoursInfo().stopTooLong) mark('f-stop', 'مدت توقف باید کمتر از فاصله شروع تا پایان باشد.');
+  if (CONFIG.REQUIRE_CODE && !$('#code').value.trim()) mark('f-code', 'کد شخصی را وارد کنید.');
+
+  if (!$('#project').value.trim()) mark('f-project', 'وارد کردن نام پروژه الزامی است.');
+  if (!$('#foreman').value.trim()) mark('f-foreman', 'انتخاب نام استادکار الزامی است.');
+  if (!state.apprentices.length) mark('f-apps', 'انتخاب حداقل یک شاگرد الزامی است.');
+  const activityCards = $$('#acts .card');
+  const fieldOf = (card, role) => $(`[data-role="${role}"]`, card);
+  if (!state.selectedActivities.some(Boolean)) {
+    const c0 = activityCards[0];
+    mark(c0 ? fieldOf(c0, 'title') : '#acts', 'حداقل یک فعالیت را انتخاب کنید.');
+  }
+
+  const activities = activityCards.map((card, i) => {
+    const act = state.selectedActivities[i];
+    const cat = state.categories[i];
+    const title = act ? act.title : '';
+    const qtyRaw = $('.qty-in', card).value.trim();
+    const duration = durationParts(i);
+    const dur = durationText(i);
+    const titleField = fieldOf(card, 'title');
+    const qtyField = fieldOf(card, 'qty');
+    const durField = fieldOf(card, 'dur');
+    const hasQty = qtyRaw !== '';
+    const hasDur = duration.hour !== '' || duration.minute !== '';
+    let quantity = null;
+    if (qtyRaw) {
+      quantity = Number(qtyRaw);
+      if (!Number.isFinite(quantity)) { quantity = null; mark(qtyField, 'مقدار نامعتبر است.'); }
+    }
+    if (duration.minute !== '' && Number(duration.minute) > 59) mark(durField, 'دقیقه باید بین ۰ تا ۵۹ باشد.');
+
+    if (title) {
+      if (!hasQty) mark(qtyField, 'مقدار را وارد کنید.');
+      if (!hasDur) mark(durField, 'مدت را وارد کنید.');
+    } else if (cat) {
+      mark(titleField, 'عنوان فعالیت را انتخاب کنید.');
+    } else if (hasQty || hasDur) {
+      mark(fieldOf(card, 'cat'), 'ابتدا سرفصل و عنوان فعالیت را انتخاب کنید.');
+    }
+
+    return {
+      index: i + 1,
+      title,
+      category: act ? act.category : (cat || ''),
+      activityCode: act ? act.code : '',
+      quantity,
+      unit: qtyRaw ? (act ? act.unit : '') : '',
+      duration: dur
+    };
+  });
+  if (bad) { if (first && first.scrollIntoView) first.scrollIntoView({ behavior: 'smooth', block: 'center' }); return null; }
+  const norm = p => ({ hour: String(Number(p.hour || 0)), minute: String(Number(p.minute || 0)) });
+  const st = norm(timeParts('start')), en = norm(timeParts('end')), sp = norm(stopP);
+  return {
+    reportType: 'daily_work_report',
+    submissionId,
+    submittedAt: new Date().toISOString(),
+    reportDate: state.date,
+    reportDateJalali: jalali(state.date).numeric,
+    netWorkTime: fmtMin(hoursInfo().net),
+    ...(CONFIG.REQUIRE_CODE ? { accessCode: toLatin($('#code').value.trim()) } : {}),
+    startHour: st.hour,
+    startMinute: st.minute,
+    endHour: en.hour,
+    endMinute: en.minute,
+    stopHour: hasStop ? sp.hour : '',
+    stopMinute: hasStop ? sp.minute : '',
+    stopReason,
+    startTime: timeText('start'),
+    endTime: timeText('end'),
+    stopTime: timeText('stop'),
+    project: $('#project').value.trim(),
+    foreman: $('#foreman').value.trim(),
+    apprentices: state.apprentices.slice(),
+    activities,
+    notes: $('#notes').value.trim()
+  };
+}
+
+/* ----- storage (safe: may be blocked in private mode) ----- */
+const KEY = { draft: 'irox.daily.draft', queue: 'irox.daily.queue', last: 'irox.daily.last' };
+function load(k, d){ try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (_) { return d; } }
+function save(k, v){ try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); return true; } catch (_) { return false; } }
+
+/* ----- report date (Jalali) ----- */
+const pad = n => String(n).padStart(2, '0');
+const isoOf = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const daysAgo = n => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - n); return isoOf(d); };
+function jalali(iso){
+  const d = new Date(iso + 'T12:00:00');
+  const parts = new Intl.DateTimeFormat('en-US-u-ca-persian', { year: 'numeric', month: 'numeric', day: 'numeric' }).formatToParts(d);
+  const get = t => parts.find(p => p.type === t).value;
+  const long = new Intl.DateTimeFormat('fa-IR-u-ca-persian', { weekday: 'long', day: 'numeric', month: 'long' }).format(d);
+  return { numeric: `${get('year')}/${pad(get('month'))}/${pad(get('day'))}`, long };
+}
+function dateLabel(iso){
+  const rel = iso === daysAgo(0) ? 'امروز، ' : iso === daysAgo(1) ? 'دیروز، ' : '';
+  return `${rel}${jalali(iso).long}`;
+}
+function renderDate(){ $('#date-btn').innerHTML = `<span class="tx">${esc(dateLabel(state.date))}</span>${CHEV}`; }
+$('#date-btn').addEventListener('click', () => {
+  const days = Array.from({ length: CONFIG.DATE_DAYS_BACK }, (_, i) => daysAgo(i));
+  const labels = days.map(dateLabel);
+  openSheet({ title: 'تاریخ گزارش', options: labels, selected: [dateLabel(state.date)],
+    onChange: v => { state.date = days[labels.indexOf(v[0])] || state.date; state.dateFixed = true; renderDate(); changed(); } });
+});
+
+/* ----- project ----- */
+const OTHER = 'سایر (نوشتن نام پروژه)';
+function renderProject(){
+  const v = $('#project').value;
+  const text = state.projectOther ? OTHER : v;
+  $('#project-btn').innerHTML = `<span class="tx">${text ? esc(text) : '<span class="ph">انتخاب پروژه</span>'}</span>${CHEV}`;
+  $('#project').hidden = !state.projectOther;
+}
+function setProject(v){
+  $('#project').value = v || '';
+  state.projectOther = !!v && !CONFIG.PROJECTS.includes(v);
+  renderProject();
+}
+$('#project-btn').addEventListener('click', () => {
+  openSheet({ title: 'نام پروژه', options: CONFIG.PROJECTS.concat(OTHER), selected: state.projectOther ? [OTHER] : [$('#project').value],
+    onChange: v => {
+      const other = v[0] === OTHER;
+      if (other) { if (!state.projectOther) $('#project').value = ''; state.projectOther = true; renderProject(); }
+      else setProject(v[0]);
+      clearErr($('#project')); changed();
+      if (other) setTimeout(() => $('#project').focus(), 0);
+    } });
+});
+
+/* ----- working hours check ----- */
+const fmtMin = m => m == null ? '' : fmtHM(Math.floor(m / 60), m % 60);
+const toMin = p => Number(p.hour || 0) * 60 + Number(p.minute || 0);
+function hoursInfo(){
+  const s = timeParts('start'), e = timeParts('end');
+  const acts = Array.from({ length: N }, (_, i) => toMin(durationParts(i))).reduce((a, b) => a + b, 0);
+  if (!s.hour || !e.hour || timeOutOfRange('start') || timeOutOfRange('end')) return { acts, net: null, warnings: [] };
+  let span = toMin(e) - toMin(s);
+  const overnight = span <= 0; if (overnight) span += 1440;
+  const stop = toMin(timeParts('stop'));
+  const stopTooLong = stop >= span;
+  const net = Math.max(0, span - stop);
+  const warnings = [];
+  if (overnight) warnings.push('ساعت پایان قبل از ساعت شروع است (شیفت شب حساب شده). ساعت‌ها را بررسی کنید.');
+  if (stopTooLong) warnings.push('مدت توقف از زمان حضور بیشتر یا برابر آن است.');
+  else if (acts > net) warnings.push(`جمع مدت فعالیت‌ها ${fmtMin(acts - net)} بیشتر از ساعت کار مفید است.`);
+  return { acts, net, stopTooLong, warnings };
+}
+function renderHours(){
+  const h = hoursInfo(), el = $('#hours');
+  el.hidden = h.net == null;
+  if (h.net == null) return;
+  el.classList.toggle('warn', h.warnings.length > 0);
+  el.textContent = [`کار مفید: ${fmtMin(h.net)} · جمع فعالیت‌ها: ${fmtMin(h.acts)}`].concat(h.warnings).join(' — ');
+}
+
+/* ----- draft ----- */
+const DRAFT_INPUTS = () => $$('#form input:not([type="hidden"]):not(#code):not(#project), #form textarea');
+const keyOf = (x, i) => x.id || ('qty-' + x.closest('.card').dataset.i);
+function snapshot(){
+  const values = {};
+  DRAFT_INPUTS().forEach((x, i) => { if (x.value !== '') values[keyOf(x, i)] = x.value; });
+  return { submissionId, date: state.date, foreman: state.foreman, apprentices: state.apprentices,
+    project: $('#project').value, projectOther: state.projectOther, categories: state.categories,
+    codes: state.selectedActivities.map(a => a ? a.code : null), visible: visibleActs, values };
+}
+const isDirty = d => Object.keys(d.values).length > 0 || d.categories.some(Boolean) || state.dateFixed;
+let saveTimer, ready = false;
+function saveDraft(){
+  clearTimeout(saveTimer);
+  if (!ready) return;
+  const d = snapshot(); save(KEY.draft, isDirty(d) ? d : null);
+}
+function changed(){
+  if (!ready) return;
+  renderHours();
+  if (isDirty(snapshot())) state.dateFixed = true;
+  clearTimeout(saveTimer); saveTimer = setTimeout(saveDraft, 300);
+}
+window.addEventListener('pagehide', () => saveDraft());
+document.addEventListener('visibilitychange', () => { if (document.hidden) saveDraft(); else { refreshDate(); flushQueue(); } });
+function refreshDate(){ if (!state.dateFixed) state.date = daysAgo(0); renderDate(); }
+function applyDraft(d){
+  submissionId = d.submissionId || newId();
+  state.date = d.date || daysAgo(0); state.dateFixed = true;
+  state.foreman = d.foreman || ''; state.apprentices = d.apprentices || [];
+  $('#project').value = d.project || ''; state.projectOther = !!d.projectOther;
+  (d.categories || []).forEach((c, i) => {
+    const cat = ACTIVITY_CATALOG.find(x => x.name === c);
+    const item = cat && cat.items.find(x => x[0] === (d.codes || [])[i]);
+    state.categories[i] = cat ? c : null;
+    state.selectedActivities[i] = item ? { code: item[0], title: item[1], unit: item[2], category: c } : null;
+    refreshActivity(i);
+  });
+  DRAFT_INPUTS().forEach((x, i) => { x.value = (d.values || {})[keyOf(x, i)] || ''; });
+  showActivities(d.visible || 0);
+  renderAll();
+}
+function renderAll(){
+  renderDate(); renderProject(); renderForeman(); renderApps(); renderHours();
+  ['start', 'end', 'stop'].forEach(updatePreview);
+  $$('textarea').forEach(t => { t.style.height = 'auto'; if (t.value) autoGrow(t); });
+}
+
+/* ----- fresh form, prefilled with the last submitted team ----- */
+function resetForm(){
+  clearTimeout(saveTimer);
+  $('#form').reset();
+  state.apprentices = []; state.categories = Array(N).fill(null); state.selectedActivities = Array(N).fill(null);
+  state.foreman = ''; submissionId = newId(); state.date = daysAgo(0); state.dateFixed = false;
+  const last = load(KEY.last, null);
+  if (last) {
+    if (CONFIG.FOREMEN.includes(last.foreman)) state.foreman = last.foreman;
+    state.apprentices = (last.apprentices || []).filter(n => CONFIG.APPRENTICES.includes(n));
+  }
+  renderActivities(); setProject(last ? last.project : '');
+  $$('.field.bad').forEach(f => { f.classList.remove('bad'); const p = $('.err', f); if (p) p.textContent = ''; });
+  renderAll(); save(KEY.draft, null);
+}
+$('#clear-form').addEventListener('click', () => { if (window.confirm('همه اطلاعات این فرم پاک شود؟')) resetForm(); });
+
+/* ----- summary before sending ----- */
+function openSummary(p, onOk){
+  lastFocus = document.activeElement;
+  $('#sheet-t').textContent = 'بررسی گزارش پیش از ارسال';
+  searchEl.hidden = true; listEl.className = 'list'; listEl.onclick = e => { if (e.target.closest('[data-back]')) closeSheet(); };
+  const rows = [
+    ['تاریخ', `${jalali(p.reportDate).long} (${p.reportDateJalali})`], ['پروژه', p.project], ['استادکار', p.foreman],
+    ['شاگردان', p.apprentices.join('، ')], ['ساعت', `از ${p.startTime} تا ${p.endTime}`], ['کار مفید', p.netWorkTime]
+  ];
+  p.activities.filter(a => a.title).forEach(a => rows.push([`فعالیت ${a.index}`, `${a.category}: ${a.title}\n${a.quantity} ${a.unit} · مدت ${a.duration}`]));
+  if (p.stopReason) rows.push(['توقف', `${p.stopTime} · ${p.stopReason}`]);
+  if (p.notes) rows.push(['توضیحات', p.notes]);
+  listEl.innerHTML = hoursInfo().warnings.map(w => `<p class="sum-warn">${esc(w)}</p>`).join('')
+    + `<dl class="sum">${rows.map(r => `<dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl>`
+    + '<button type="button" class="link" data-back>بازگشت و ویرایش</button>';
+  sheetSelection = null; sheetConfirm = onOk;
+  doneBtn.hidden = false; doneBtn.textContent = 'تأیید و ارسال';
+  showSheet();
+}
+
+/* ----- network ----- */
+async function post(payload){
+  const ctrl = new AbortController(); const timer = setTimeout(() => ctrl.abort(), CONFIG.TIMEOUT_MS);
+  try {
+    const res = await fetch(CONFIG.WEBHOOK_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload), signal: ctrl.signal });
+    let data = null; try { data = await res.json(); } catch (_) {}
+    if (res.ok && !(data && data.success === false)) return { ok: true };
+    const retry = res.status >= 500 || res.status === 408 || res.status === 429;
+    const msg = data && data.status === 'invalid_report' && data.message
+      ? data.message + (Array.isArray(data.missing) && data.missing.length ? ' (' + data.missing.join('، ') + ')' : '')
+      : CONFIG.MSG_FAIL + ' (کد خطا: ' + res.status + ')';
+    return { ok: false, retry, msg };
+  } catch (_) {
+    return { ok: false, retry: true, msg: 'ارتباط با سرور برقرار نشد؛ اینترنت یا فیلترشکن را بررسی کنید.' };
+  } finally { clearTimeout(timer); }
+}
+
+/* ----- offline queue ----- */
+const getQueue = () => load(KEY.queue, []);
+const dropQueued = id => save(KEY.queue, getQueue().filter(q => q.payload.submissionId !== id));
+let flushing = false;
+async function flushQueue(manual){
+  if (flushing) return;
+  flushing = true; renderPending();
+  let sent = 0;
+  try {
+    for (const q of getQueue()) {
+      if (q.error && !manual) continue;
+      const r = await post(q.payload);
+      const id = q.payload.submissionId;
+      if (r.ok) { dropQueued(id); sent++; }
+      else if (r.retry) break;
+      else save(KEY.queue, getQueue().map(x => x.payload.submissionId === id ? { ...x, error: r.msg } : x));
+    }
+  } finally { flushing = false; renderPending(); }
+  if (sent) toast(`${sent} گزارش ذخیره‌شده ارسال شد.`, 'ok');
+  else if (manual && getQueue().length) toast('هنوز ارسال نشد. گزارش روی گوشی محفوظ است.', 'error');
+}
+function renderPending(){
+  const q = getQueue(), el = $('#pending');
+  el.hidden = !q.length;
+  if (!q.length) return;
+  const bad = q.find(x => x.error);
+  el.innerHTML = `<div>${q.length} گزارش روی این گوشی ذخیره شده و هنوز ارسال نشده است.</div>`
+    + (bad ? `<div>سرور گزارش ${esc(bad.payload.reportDateJalali)} را نپذیرفت: ${esc(bad.error)}</div>` : '')
+    + `<button type="button" data-send ${flushing ? 'disabled' : ''}>${flushing ? 'در حال ارسال…' : 'ارسال دوباره'}</button>`
+    + (bad && !flushing ? `<button type="button" data-edit="${esc(bad.payload.submissionId)}">ویرایش گزارش</button>` : '');
+}
+$('#pending').addEventListener('click', e => {
+  if (e.target.closest('[data-send]')) { flushQueue(true); return; }
+  const b = e.target.closest('[data-edit]'); if (!b) return;
+  const item = getQueue().find(x => x.payload.submissionId === b.dataset.edit); if (!item) return;
+  if (load(KEY.draft, null) && !window.confirm('فرم فعلی با گزارش ذخیره‌شده جایگزین شود؟')) return;
+  applyDraft(item.draft); ready && save(KEY.draft, snapshot()); dropQueued(b.dataset.edit); renderPending();
+});
+window.addEventListener('online', () => flushQueue());
+setInterval(() => { if (!document.hidden) { refreshDate(); flushQueue(); } }, 60000);
+
+/* ----- submit ----- */
+let sending = false;
+$('#form').addEventListener('submit', e => {
+  e.preventDefault();
+  if (sending) return;
+  if (!/^https:\/\/dpihhthgwur\.app\.n8n\.cloud\/webhook\//.test(CONFIG.WEBHOOK_URL)) { toast('آدرس وب‌هوک n8n معتبر نیست.', 'error'); return; }
+  refreshDate();
+  const payload = collect();
+  if (!payload) { toast('لطفاً موارد مشخص‌شده را تکمیل کنید.', 'error'); return; }
+  openSummary(payload, () => send(payload));
+});
+async function send(payload){
+  if (sending) return;
+  sending = true; saveDraft();
+  const draft = snapshot();
+  const btn = $('#submit'); btn.disabled = true; btn.classList.add('loading'); $('#submit-t').textContent = 'در حال ارسال…';
+  $('#form').inert = true;
+  try {
+    const r = await post(payload);
+    const remember = () => save(KEY.last, { foreman: payload.foreman, apprentices: payload.apprentices, project: payload.project });
+    if (r.ok) { remember(); dropQueued(payload.submissionId); resetForm(); toast(CONFIG.MSG_OK, 'ok'); }
+    else if (r.retry && save(KEY.queue, getQueue().filter(q => q.payload.submissionId !== payload.submissionId).concat({ payload, draft }))) {
+      remember(); resetForm(); toast('ارسال نشد؛ گزارش روی گوشی ذخیره شد و بعداً خودکار ارسال می‌شود.', 'error');
+    } else { toast(r.msg, 'error'); return; }
+    renderPending(); window.scrollTo({ top: 0, behavior: 'smooth' });
+  } finally {
+    sending = false; $('#form').inert = false; btn.disabled = false; btn.classList.remove('loading'); $('#submit-t').textContent = 'ثبت گزارش روزانه';
+  }
+}
+
+/* ----- start ----- */
+$('#f-code').hidden = !CONFIG.REQUIRE_CODE;
+const savedDraft = load(KEY.draft, null);
+resetForm();
+if (savedDraft) { applyDraft(savedDraft); save(KEY.draft, savedDraft); toast('پیش‌نویس قبلی بازیابی شد.', 'ok'); }
+ready = true;
+renderPending(); flushQueue();
+</script>
+</body>
+</html>
 
